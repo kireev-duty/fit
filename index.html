@@ -67,7 +67,7 @@ details.help ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:co
 .logrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .logrow input[type=text],.logrow input[type=password]{flex:1 1 180px;min-width:0;font:15px var(--f-mono);padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .chk{display:flex;gap:6px;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:var(--ok)}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--ok)}
 a{color:var(--accent)}
 .btn{font:600 15px var(--f-body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
@@ -189,6 +189,15 @@ details.tech[open]{display:flex;flex-direction:column;gap:8px}
 .kc.on{background:var(--ok)}
 .kc.td{outline:2px solid var(--accent);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.ph{font-size:13px;font-weight:600;color:var(--accent)}
+.eq{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.eq .chk{font-weight:400}
+.tform{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;font-size:14px}
+.tform .num-in{width:76px}
+.lt{font-weight:700;white-space:nowrap}
+.lt.g{color:var(--ok)} .lt.r{color:var(--hr)} .lt.y{color:#b7791f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lt.y{color:#e3b341}}
+:root[data-theme="dark"] .lt.y{color:#e3b341}
 </style>
 
 </head>
@@ -222,13 +231,16 @@ details.tech[open]{display:flex;flex-direction:column;gap:8px}
     <div class="daybar">
       <button class="daybtn" id="dayBtn" type="button" aria-expanded="false"><span id="dayName">Тренировка A</span> · <span id="dayPlace">зал</span> <span class="caret">▾</span></button>
       <div class="small muted" id="dayWhat"></div>
+      <div class="ph" id="phaseTxt"></div>
     </div>
     <div class="panel" id="dayPicker" hidden>
       <div class="row"><span class="label">День</span>
-        <div class="seg" id="segDay"><button data-v="A">A</button><button data-v="B">B</button><button data-v="C">C</button><button data-v="Z2">Вело</button></div></div>
+        <div class="seg" id="segDay"></div></div>
+      <div class="row"><span class="label">Раз в неделю</span>
+        <div class="seg" id="segFreq"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
       <div class="row"><span class="label">Где</span>
         <div class="seg" id="segPlace"><button data-v="gym">Зал</button><button data-v="home">Дом</button></div></div>
-      <p class="small muted">Разминка 5–7 мин: велотренажёр спокойно, потом 10 ягодичных мостов и 5 лёгких приседаний. Мало времени — сделай первые 3 упражнения.</p>
+      <p class="small muted" id="warmTxt"></p>
     </div>
 
     <div class="acc" id="cards"></div>
@@ -239,8 +251,9 @@ details.tech[open]{display:flex;flex-direction:column;gap:8px}
     <div class="menu">
       <button class="mi" data-go="intervals" type="button"><b>Вело-интервалы</b><span class="small muted">4×4 и 30/30 по таймеру</span></button>
       <button class="mi" data-go="history" type="button"><b>История</b><span class="small muted">Прошлые тренировки и отправка отчётов</span></button>
+      <button class="mi" data-go="do100" type="button"><b>До 100</b><span class="small muted">Тест раз в 4 недели: кардиоформа, хват, сила</span></button>
       <button class="mi" data-go="plan" type="button"><b>План и еда</b><span class="small muted">Неделя, что отстаёт, бег, питание</span></button>
-      <button class="mi" data-go="settings" type="button"><b>Настройки</b><span class="small muted">Ключ доставки, гриф</span></button>
+      <button class="mi" data-go="settings" type="button"><b>Настройки</b><span class="small muted">Мой зал, ключ доставки, гриф</span></button>
     </div>
   </section>
 
@@ -344,6 +357,7 @@ details.tech[open]{display:flex;flex-direction:column;gap:8px}
     <h2>Неделя</h2>
     <div class="scroll"><table>
       <tr><th>Сколько дней</th><th>Что делать</th></tr>
+      <tr><td class="num">2</td><td>X, Y — всё тело за раз. Минимум, который держит силу</td></tr>
       <tr><td class="num">3</td><td>A, B, C. После каждой 10–15 мин велотренажёра спокойно</td></tr>
       <tr><td class="num">4</td><td>A, вело 45 мин спокойно, B, C</td></tr>
       <tr><td class="num">5</td><td>A, вело спокойно, B, вело-интервалы, C</td></tr>
@@ -380,8 +394,41 @@ details.tech[open]{display:flex;flex-direction:column;gap:8px}
     <p class="small muted">Фото упражнений: открытая база <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> (общественное достояние). Работает без интернета после первого открытия.</p>
   </section>
 
+  <!-- ДО 100 -->
+  <section data-view="do100" class="panel" hidden>
+    <p>Раз в 4 недели, лучше в лёгкую неделю, 15 минут в зале. Эти цифры сильнее всего связаны с тем, сколько и как долго живут. Уходят в fit-log и в таблицу «До 100».</p>
+    <p class="toast" id="tDue"></p>
+    <h3>Где ты сейчас</h3>
+    <div class="scroll" id="tGoals"></div>
+    <h3>Новый тест</h3>
+    <div class="tform" id="tForm"></div>
+    <p class="small muted" id="tVo2"></p>
+    <div class="row"><button class="btn" id="tSave" type="button">Сохранить тест</button></div>
+    <h3>Динамика</h3>
+    <div class="seg" id="segTest"></div>
+    <div id="tChart"></div>
+    <details class="help"><summary>Как делать тесты</summary>
+      <ol>
+        <li><b>Вес</b> утром натощак, <b>талия</b> по пупку на выдохе.</li>
+        <li><b>InBody</b> — у администратора или тренера, в одно и то же время дня (лучше утром, до еды и зала).</li>
+        <li><b>Хват</b> — динамометр, 3 попытки, лучшая рука. Нет динамометра — поле пустое.</li>
+        <li><b>Подтягивания, отжимания</b> — максимум чисто, без рывков. <b>Планка</b> — до потери ровной спины.</li>
+        <li><b>Вело 20 мин</b> — всегда один и тот же тренажёр и уровень, максимум ровно, пиши километры (и ватты, если показывает).</li>
+        <li><b>Пульс покоя</b> — среднее за неделю из Zepp (часы ночью). <b>VO2max</b> — с часов после бега или вело с пульсом; нет — посчитаю оценку по пульсу покоя.</li>
+      </ol>
+    </details>
+    <p class="small muted">Пороги: VO2max — Mandsager 2018 (JAMA Netw Open), хват — Leong 2015 (Lancet), силовые и кардио — ВОЗ 2020. Это ориентиры, не диагноз: если что-то в красной зоне — к терапевту.</p>
+  </section>
+
   <!-- НАСТРОЙКИ -->
   <section data-view="settings" class="panel" hidden>
+    <h2>Мой зал</h2>
+    <label class="small">Клуб <input class="note-in" id="gymName" type="text" placeholder="Spirit. Fitness, адрес…"></label>
+    <p class="small muted">Сними галочку, если этого нет в зале — упражнение само заменится аналогом. Можно поменять в любой момент.</p>
+    <div class="eq" id="eqBox"></div>
+    <label class="small">Начал ходить в зал <input class="note-in" id="gymStartIn" type="date" style="width:auto"></label>
+    <p class="small muted">Первые 2 недели — вкат: по 2 подхода и с запасом. Потом цикл: 3 рабочие недели и 1 лёгкая. Пусто — дата поставится сама после первой тренировки в зале.</p>
+    <label class="small">Год рождения <input class="num-in" id="birthIn" inputmode="numeric" style="width:70px"></label>
     <h2>Ключ доставки отчётов</h2>
     <p>С ключом отчёты сами уходят в твой приватный репозиторий <span class="num">fit-log</span>, а Claude забирает их оттуда. Ключ хранится только на этом телефоне.</p>
     <details class="help">
@@ -436,6 +483,7 @@ details.tech[open]{display:flex;flex-direction:column;gap:8px}
       <button class="btn ghost" id="shareBtn" type="button">В Telegram</button>
     </div>
     <p class="small muted">Отчёт уйдёт сам, как только будет интернет, и откроется следующая тренировка.</p>
+    <p class="small" id="saunaTip" hidden>Сауна после тренировки — по желанию: 15–20 минут, потом остыть и выпить воды. Плохо или кружится голова — выходи.</p>
   </div>
 </div>
 
@@ -493,9 +541,18 @@ const DAYS = {
   C:{name:"Тренировка C",what:"Тяга — ноги, спина, кор",
      gym:[["trap","4 × 5–8"],["lunge","3 × 10–12 на ногу"],["row","3 × 8–12 на руку"],["dips","3 × 8–12"],["cph","3 × 15–30 с"],["farmer","3 × 30–40 м"],["hammer","3 × 10–12"],["ohext","3 × 10–15"]],
      home:[["hingeHome","4 × 10–15"],["rlunge","3 × 10–12 на ногу"],["row","3 × 12–15 на руку"],["cpush","3 × 8–20"],["cph","3 × 15–30 с"],["farmer","3 × 30–40 м"],["hammer","3 × 10–12"],["ohext","3 × 10–15"]]},
-  Z2:{name:"Вело и растяжка",what:"Спокойное кардио",gym:[["bike","30–45 мин"],["hipflex","8 мин"]],home:null}
+  Z2:{name:"Вело и растяжка",what:"Спокойное кардио",gym:[["bike","30–45 мин"],["hipflex","8 мин"]],home:null},
+  // 2 раза в неделю: всё тело за раз
+  X:{name:"Тренировка X",what:"Всё тело — присед",
+     gym:[["squat","3 × 6–10"],["thrust","3 × 8–12"],["pull","3 × 6–12"],["bench","3 × 8–12"],["facepull","3 × 12–20"],["pallof","3 × 10 на сторону"],["farmer","2 × 30–40 м"]],
+     home:[["goblet","3 × 8–12"],["bridge1","3 × 10–15 на ногу"],["row","3 × 10–15 на руку"],["push","3 × 8–20"],["revfly","3 × 12–20"],["side","3 × 30–45 с"]]},
+  Y:{name:"Тренировка Y",what:"Всё тело — тяга",
+     gym:[["trap","3 × 5–8"],["bulg","3 × 8–12 на ногу"],["row","3 × 8–12 на руку"],["incline","3 × 8–12"],["calf","3 × 12–20"],["hang","3 × 8–15"],["lateral","2 × 12–20"]],
+     home:[["hingeHome","3 × 10–15"],["bulg","3 × 10–15 на ногу"],["row","3 × 12–15 на руку"],["pushfeet","3 × 8–20"],["calf","3 × 15–20"],["rcrunch","3 × 10–15"]]}
 };
-const ORDER=["A","B","C"];
+// сколько раз в неделю → порядок дней по кругу
+const ORDERS={2:["X","Y"],3:["A","B","C"],4:["A","Z2","B","C"]};
+let ORDER=ORDERS[3];
 const store={get(k,d){try{const v=localStorage.getItem("fit2:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem("fit2:"+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
@@ -505,6 +562,26 @@ const ruDate=iso=>iso.split("-").reverse().join(".");
 const fmtKg=v=>String(+(+v).toFixed(2)).replace(".",",");
 let st={day:store.get("day","A"),place:store.get("place","gym")};
 if(!DAYS[st.day])st.day="A";
+
+// ---------- Мой зал: инвентарь, частота, вкат ----------
+const EQUIP=[["rack","Рама или стойка для приседа"],["trap","Трэп-гриф"],["legpress","Жим ногами"],["cable","Блоки (кроссовер)"],["pullbar","Турник"],["dip","Брусья"],
+  ["thrustm","Тренажёр для ягодичного моста"],["bike","Велотренажёр"],["rower","Гребля или эллипс"],["sauna","Сауна или хаммам"],["dyno","Динамометр для хвата"]];
+// без чего упражнение не сделать — тогда само ставится замена из ALT
+const NEED={squat:"rack",trap:"trap",legpress:"legpress",facepull:"cable",pallof:"cable",pushdown:"cable",hang:"pullbar",dips:"dip"};
+const gym=()=>Object.assign({name:"",has:{}},store.get("gym",{}));
+const hasEq=q=>gym().has[q]!==false; // пока не отметил — считаем, что есть
+const okHere=k=>st.place!=="gym"||!NEED[k]||hasEq(NEED[k]);
+function autoAlt(k){if(okHere(k))return k;return (ALT[k]||[]).find(a=>EX[a]&&okHere(a))||k}
+const freq=()=>+store.get("freq",3);
+function setOrder(){ORDER=ORDERS[freq()]||ORDERS[3]}
+setOrder();
+// фаза: недели 1–2 вкат, дальше цикл 3 рабочие + 1 лёгкая
+const weekNo=()=>{const s=store.get("gymStart","");if(!s)return 0;return Math.max(1,Math.floor((new Date(today()+"T12:00:00")-new Date(s+"T12:00:00"))/864e5/7)+1)};
+function phase(){const w=weekNo();
+  if(w<=2)return {kind:"vkat",label:w?`Вкат · неделя ${w} из 2`:"Вкат: первые 2 недели"};
+  const c=(w-3)%4+1;return c===4?{kind:"deload",label:"Лёгкая неделя: по 2 подхода"}:{kind:"load",label:`Неделя ${c} из 4`}}
+const doseFor=dose=>phase().kind==="load"?dose:dose.replace(/^(\d+)(\s*×)/,(m,n,x)=>Math.min(+n,2)+x);
+const birthYear=()=>+store.get("birth",1999)||1999;
 if(store.get("seenHelp",false)===false) $("helpBox").open=true;
 $("helpBox").addEventListener("toggle",()=>store.set("seenHelp",true));
 
@@ -545,7 +622,7 @@ const ALT={squat:["goblet","legpress","bulg"],goblet:["squat","bulg","legpress"]
   calf:[],lateral:[],farmer:[]};
 const swapKey=()=>`swaps:${st.day}:${st.place}`;
 function baseList(){const d=DAYS[st.day];return (st.place==="home"&&d.home)?d.home:d.gym}
-function list(){const sw=store.get(swapKey(),{});return baseList().map(([k,dose],i)=>[sw[i]||k,dose,k])}
+function list(){const sw=store.get(swapKey(),{});return baseList().map(([k,dose],i)=>[sw[i]||autoAlt(k),doseFor(dose),k])}
 const notes=()=>store.get("notes",{});
 function pastFor(k,n){const out=[];const all=sessions();for(let i=all.length-1;i>=0&&out.length<n;i--){const e=(all[i].ex||[]).find(x=>x.k===k&&x.sets&&x.sets.length);if(e)out.push({date:all[i].date,sets:e.sets})}return out}
 const setsTxt=(k,sets)=>sets.map(t=>(t.kg?fmtKg(t.kg)+"×":"")+t.reps+(EX[k].t==="time"?" с":EX[k].t==="carry"?" м":"")).join(", ");
@@ -555,8 +632,16 @@ let openIdx=null;
 function ytUrl(n){return "https://www.youtube.com/results?search_query="+encodeURIComponent(n+" техника")}
 function press(id,v){document.querySelectorAll("#"+id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))}
 
+function renderDayBar(){
+  const days=[...new Set([...ORDER,"Z2"])];
+  $("segDay").innerHTML=days.map(d=>`<button data-v="${d}">${d==="Z2"?"Вело":d}</button>`).join("");
+  press("segDay",st.day);press("segFreq",String(freq()));
+  const cardio=hasEq("bike")?"велотренажёр":hasEq("rower")?"гребля или эллипс":"быстрая ходьба";
+  $("warmTxt").textContent=`Разминка 5–7 мин: ${cardio} спокойно, потом 10 ягодичных мостов и 5 лёгких приседаний. Мало времени — сделай первые 3 упражнения.`;
+  const due=testDue();$("phaseTxt").textContent=st.place==="gym"?phase().label+(due?" · пора тест «До 100»":""):(due?"Пора тест «До 100»":"");
+}
 function render(){
-  press("segPlace",st.place);press("segDay",st.day);
+  press("segPlace",st.place);renderDayBar();
   const d=DAYS[st.day];$("dayName").textContent=d.name;$("dayPlace").textContent=st.place==="home"&&d.home?"дом":"зал";$("dayWhat").textContent=d.what;
   renderCoach();
   const box=$("cards");box.innerHTML="";const bar=+store.get("bar",20)||20;const L=list();
@@ -567,7 +652,7 @@ function render(){
     const head=document.createElement("button");head.type="button";head.className="ahead";head.setAttribute("aria-expanded",i===openIdx);
     head.innerHTML='<span class="st"></span><span class="an"><span class="nm"></span><small></small></span><span class="ac"></span>';
     head.querySelector(".st").textContent=exDone(k)?"✓":String(i+1);head.querySelector(".nm").textContent=e.n+(notes()[k]?" ✎":"");
-    head.querySelector("small").textContent=dose+(k!==orig?" · замена":"");head.querySelector(".ac").textContent=exCount(k);
+    head.querySelector("small").textContent=dose+(k!==orig?(store.get(swapKey(),{})[i]?" · замена":" · нет в зале → замена"):"");head.querySelector(".ac").textContent=exCount(k);
     head.onclick=()=>{openIdx=openIdx===i?-1:i;render();if(openIdx===i)scrollToCard(i)};
     c.appendChild(head);
     if(i!==openIdx)return c;
@@ -594,7 +679,8 @@ function render(){
     // прошлые разы
     const pst=body.querySelector(".past");const pf=pastFor(k,3);pst.textContent="";if(!pf.length)pst.textContent="Ещё не делал.";
     pf.forEach(x=>{const dv=document.createElement("div");dv.textContent=`${ruDate(x.date).slice(0,5)}: ${setsTxt(k,x.sets)}`;pst.appendChild(dv)});
-    const sg=suggest(k,dose);const hint=body.querySelector(".hint");hint.textContent=sg.text;if(sg.coach)hint.classList.add("coach");
+    const sg=suggest(k,dose);const hint=body.querySelector(".hint");const ph=phase();
+    hint.textContent=(e.t==="cardio"||e.t==="check")?sg.text:(ph.kind==="vkat"?"Вкат: 2 подхода, оставляй 3–4 повтора в запасе. "+(!lastSets(k)&&e.t!=="bw"&&e.t!=="time"?"Ищем вес: первый подход лёгкий, дальше чуть тяжелее, пока 8 повторов идут спокойно — это стартовый вес. Техника важнее веса.":sg.text):ph.kind==="deload"?"Лёгкая неделя: 2 подхода тем же весом, без отказа. "+sg.text:sg.text);if(sg.coach)hint.classList.add("coach");
     const setsBox=body.querySelector(".sets");
     if(e.t==="cardio"||e.t==="check"){
       const cur=draft[k]||{done:false,min:e.t==="cardio"?40:null};
@@ -607,7 +693,7 @@ function render(){
     } else {
       const p=parseDose(dose)||{sets:3,lo:10,hi:10};
       let rows=draft[k];
-      if(!rows){const last=lastSets(k);rows=Array.from({length:Math.max(p.sets,last?last.sets.length:0)},(_,j)=>({kg:e.t==="bw"||e.t==="time"?(sg.kg||""):(sg.kg!=null?sg.kg:""),reps:sg.reps!=null?sg.reps:p.lo,done:false}));}
+      if(!rows){const last=lastSets(k);rows=Array.from({length:Math.max(p.sets,last&&phase().kind==="load"?last.sets.length:0)},(_,j)=>({kg:e.t==="bw"||e.t==="time"?(sg.kg||""):(sg.kg!=null?sg.kg:""),reps:sg.reps!=null?sg.reps:p.lo,done:false}));}
       const kgOn=!(e.t==="time");
       rows.forEach((r,j)=>{
         const row=document.createElement("div");row.className="setrow";
@@ -720,7 +806,7 @@ function checkPRs(s){const prev=sessions().filter(x=>x.kind==="workout");const o
     if(now.kg>old.kg)out.push({k:x.k,type:"kg",val:now.kg,text:`${e.n} ${fmtKg(now.kg)} кг`});
     else if(now.est>old.est+0.01)out.push({k:x.k,type:"e1rm",val:+now.est.toFixed(1),text:`${e.n} — лучший подход (≈${fmtKg(Math.round(now.est*2)/2)} кг на 1 раз)`})}
   return out}
-function openSave(){report();$("saveSheet").hidden=false;$("saveBtn").focus()}
+function openSave(){report();$("saunaTip").hidden=!(st.place==="gym"&&hasEq("sauna"));$("saveSheet").hidden=false;$("saveBtn").focus()}
 function closeSave(){$("saveSheet").hidden=true}
 $("saveOpen").onclick=()=>{const s=buildSession();if(!s.ex.some(x=>(x.sets&&x.sets.length)||x.done)){toast("Отметь хотя бы один подход ✓");return}openSave()};
 $("saveCancel").onclick=closeSave;
@@ -733,7 +819,8 @@ function saveReport(){
   if(s.kegel)markKegel(false);
   store.set(draftKey(),{});["kegelToday","bodyW","mood"].forEach(id=>store.set("x:"+id,id==="kegelToday"?false:""));
   $("kegelToday").checked=false;$("bodyW").value="";$("mood").value="";
-  const i=ORDER.indexOf(st.day);st.day=i<0?"A":ORDER[(i+1)%3];store.set("day",st.day);
+  if(s.place==="gym"&&!store.get("gymStart",""))store.set("gymStart",s.date);
+  const i=ORDER.indexOf(st.day);st.day=i<0?ORDER[0]:ORDER[(i+1)%ORDER.length];store.set("day",st.day);
   rest.stop();releaseAwake();render();renderProgress();renderHistory();window.scrollTo(0,0);
   if(s.prs){toast("🏆 Рекорд! "+s.prs.map(p=>p.text).join(", "));beep(1318,300)}
   else toast(store.get("token","")?"Сохранено, отправляю":"Сохранено. Добавь ключ в «Настройках», чтобы отчёты уходили сами");
@@ -935,16 +1022,18 @@ $("restoreBtn").onclick=async()=>{const t=store.get("token","");const out=$("res
 // ---------- Вкладки ----------
 function seg(id,f){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[f]=b.dataset.v;store.set(f,st[f]);openIdx=null;render()})}
 seg("segPlace","place");seg("segDay","day");
+$("segFreq").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;store.set("freq",+b.dataset.v);setOrder();
+  if(!ORDER.includes(st.day)&&st.day!=="Z2"){st.day=ORDER[0];store.set("day",st.day)}openIdx=null;render()});
 $("dayBtn").onclick=()=>{const p=$("dayPicker");p.hidden=!p.hidden;$("dayBtn").setAttribute("aria-expanded",String(!p.hidden))};
 
 // ---------- Экраны и кнопка «назад» (маршрут в адресе после #) ----------
 const VIEWS={today:{t:"Тренировка",tab:"today"},kegel:{t:"Таз",tab:"kegel"},progress:{t:"Прогресс",tab:"progress"},more:{t:"Ещё",tab:"more"},
-  intervals:{t:"Вело-интервалы",tab:"more",up:"more"},history:{t:"История",tab:"more",up:"more"},plan:{t:"План и еда",tab:"more",up:"more"},settings:{t:"Настройки",tab:"more",up:"more"}};
+  intervals:{t:"Вело-интервалы",tab:"more",up:"more"},do100:{t:"До 100",tab:"more",up:"more"},history:{t:"История",tab:"more",up:"more"},plan:{t:"План и еда",tab:"more",up:"more"},settings:{t:"Настройки",tab:"more",up:"more"}};
 function show(v){if(!VIEWS[v])v="today";const V=VIEWS[v];
   document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll("#bnav button").forEach(b=>{if(b.dataset.go===V.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("screenTitle").textContent=V.t;$("backBtn").hidden=!V.up;$("actBar").hidden=v!=="today";document.querySelector(".top").hidden=v==="today";
-  if(v==="progress")renderProgress();if(v==="kegel")renderStreak();if(v==="history")renderHistory();
+  if(v==="progress")renderProgress();if(v==="kegel")renderStreak();if(v==="history")renderHistory();if(v==="do100")renderDo100();
   window.scrollTo(0,0)}
 function go(v){if(location.hash.slice(1)===v)show(v);else location.hash=v}
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
@@ -953,7 +1042,7 @@ $("backBtn").onclick=()=>history.length>1?history.back():go("more");
 
 // ---------- История тренировок ----------
 function renderHistory(){const box=$("histSess");box.innerHTML="";const all=sessions().slice().reverse();$("histSessEmpty").hidden=all.length>0;
-  const KN={kegel:"Кегель",mobility:"Растяжка таза",breath:"Дыхание",bike:"Вело-интервалы"};
+  const KN={kegel:"Кегель",mobility:"Растяжка таза",breath:"Дыхание",bike:"Вело-интервалы",test:"Тест «До 100»"};
   all.slice(0,60).forEach(s=>{const d=document.createElement("details");const sm=document.createElement("summary");
     const title=s.kind==="workout"?(DAYS[s.day]?DAYS[s.day].name:"Тренировка")+(s.place==="home"?" · дом":""):KN[s.kind]||s.kind;
     sm.textContent=`${ruDate(s.date)} — ${title}${s.prs?" 🏆":""}`;d.appendChild(sm);
@@ -963,13 +1052,82 @@ function renderHistory(){const box=$("histSess");box.innerHTML="";const all=sess
 // ---------- Настройки ----------
 function renderSettings(){const t=store.get("token","");const s=$("keyState");
   s.textContent=t?(lastErr==="badkey"?"Ключ сохранён, но GitHub его не принимает. Проверь доступ к fit-log и срок.":"Ключ сохранён на этом телефоне."):"Ключа нет — отчёты копятся на телефоне.";
-  $("tokenIn").value="";$("tokenIn").placeholder=t?"••••••••"+t.slice(-4):"github_pat_…";$("barIn").value=store.get("bar",20)}
+  $("tokenIn").value="";$("tokenIn").placeholder=t?"••••••••"+t.slice(-4):"github_pat_…";$("barIn").value=store.get("bar",20);renderGym()}
+function renderGym(){const g=gym();$("gymName").value=g.name||"";$("gymStartIn").value=store.get("gymStart","");$("birthIn").value=birthYear();
+  $("eqBox").innerHTML="";EQUIP.forEach(([q,n])=>{const l=document.createElement("label");l.className="chk";l.innerHTML='<input type="checkbox"> <span></span>';
+    l.querySelector("span").textContent=n;const c=l.querySelector("input");c.checked=hasEq(q);
+    c.onchange=()=>{const g2=gym();g2.has[q]=c.checked;store.set("gym",g2);openIdx=null;render()};$("eqBox").appendChild(l)})}
+$("gymName").oninput=()=>{const g=gym();g.name=$("gymName").value.trim();store.set("gym",g)};
+$("gymStartIn").onchange=()=>{store.set("gymStart",$("gymStartIn").value||"");render()};
+$("birthIn").oninput=()=>{const v=+$("birthIn").value;if(v>1900&&v<2020)store.set("birth",v)};
 $("tokenSave").onclick=()=>{const v=$("tokenIn").value.trim();if(!v)return;store.set("token",v);lastErr="";renderSettings();toast("Ключ сохранён");syncQueue();fetchCoach()};
 $("tokenDel").onclick=()=>{store.set("token","");renderSettings();renderHist()};
 $("barIn").oninput=()=>{const v=parseFloat($("barIn").value.replace(",","."));if(v>0){store.set("bar",v);render()}};
 $("tokenTest").onclick=async()=>{const t=store.get("token","");const out=$("testOut");if(!t){out.textContent="Сначала вставь ключ.";return}out.textContent="Проверяю…";
-  try{await putFile(t,`reports/_test-${Date.now()}.md`,"проверка доставки\n","delivery test");out.textContent="Работает ✓ Отчёты будут уходить сами.";lastErr="";syncQueue();fetchCoach()}
+  try{await putFile(t,`tests/_test-${Date.now()}.md`,"проверка доставки\n","delivery test");out.textContent="Работает ✓ Отчёты будут уходить сами.";lastErr="";syncQueue();fetchCoach()}
   catch(e){out.textContent=e.message==="key"?"Ключ не подходит: нужен доступ к репо fit-log, Contents — Read and write.":"Нет связи с GitHub. Попробуй с интернетом."}};
+
+// ---------- До 100: тест раз в 4 недели ----------
+const TESTS=[["bw","Вес утром","кг"],["waist","Талия по пупку","см"],["fat","Жир, InBody","%"],["muscle","Скелетные мышцы, InBody","кг"],
+  ["grip","Хват, лучшая рука","кг"],["pull","Подтягивания, максимум","раз"],["push","Отжимания, максимум","раз"],["plank","Планка, максимум","с"],
+  ["bikeKm","Вело 20 мин","км"],["bikeW","Вело 20 мин, средняя мощность","Вт"],["rhr","Пульс покоя, среднее за неделю","уд/мин"],["vo2w","VO2max с часов","мл/кг/мин"]];
+const tests=()=>sessions().filter(s=>s.kind==="test");
+const age=()=>new Date().getFullYear()-birthYear();
+// оценка VO2max по пульсу покоя: 15,3 × ЧССmax / ЧССпокоя (Uth 2004), ЧССmax = 208 − 0,7 × возраст (Tanaka 2001)
+const vo2Est=rhr=>rhr?Math.round(15.3*(208-0.7*age())/rhr*10)/10:null;
+function testDue(){const t=tests();if(!t.length)return weekNo()>=3;const last=t[t.length-1].date;
+  return (new Date(today()+"T12:00:00")-new Date(last+"T12:00:00"))/864e5>=28}
+function tDraft(){return store.get("tDraft",{})}
+// где сейчас: среднее за 4 недели из записанного + последний тест
+function goalRows(){const all=sessions();const d0=new Date();d0.setDate(d0.getDate()-27);const from=`${d0.getFullYear()}-${pad(d0.getMonth()+1)}-${pad(d0.getDate())}`;
+  const recent=all.filter(s=>s.date>=from);
+  const strength=new Set(recent.filter(s=>s.kind==="workout"&&s.day!=="Z2").map(s=>s.date)).size/4;
+  const cardio=recent.reduce((a,s)=>a+(s.kind==="bike"?(+s.min||0):0)+(s.kind==="workout"?(s.ex||[]).reduce((b,x)=>b+(EX[x.k]&&EX[x.k].t==="cardio"&&x.done?(+x.min||0):0),0):0),0)/4;
+  const t=tests();const last=k=>{for(let i=t.length-1;i>=0;i--)if(t[i][k]!=null)return t[i][k];return null};
+  const bw=last("bw");const bmi=bw?Math.round(bw/1.8/1.8*10)/10:null;
+  const L=(v,g,r)=>v==null?["","—"]:g(v)?["g","в норме"]:r(v)?["r","мало"]:["y","почти"];
+  return [
+    [last("vo2src")==="rhr"?"Кардиоформа (VO2max, оценка)":"Кардиоформа (VO2max)",last("vo2est"),"мл/кг/мин","≥ 45",L(last("vo2est"),v=>v>=45,v=>v<38)],
+    ["Хват",last("grip"),"кг","≥ 40",L(last("grip"),v=>v>=40,v=>v<30)],
+    ["Силовые, ср. за 4 нед",Math.round(strength*10)/10,"в нед","≥ 2",L(strength,v=>v>=2,v=>v<1)],
+    ["Кардио, ср. за 4 нед",Math.round(cardio),"мин/нед","≥ 150",L(cardio,v=>v>=150,v=>v<75)],
+    ["ИМТ (рост 180)",bmi,"","18,5–24,9",bmi==null?["","—"]:bmi>=18.5&&bmi<25?["g","в норме"]:["y","вне нормы"]]]}
+function renderDo100(){
+  const t=tests();const lastT=t[t.length-1];
+  if(!lastT)$("tDue").textContent="Первый тест — в конце вката или сейчас, если хочешь точку отсчёта.";
+  else{const d=new Date(lastT.date+"T12:00:00");d.setDate(d.getDate()+28);const iso=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    $("tDue").textContent=testDue()?`Пора тест: прошлый был ${ruDate(lastT.date)}.`:`Следующий тест — ${ruDate(iso)}.`}
+  const rows=goalRows();let h="<table><tr><th>Что</th><th>Сейчас</th><th>Цель</th></tr>";
+  rows.forEach(([n,v,u,g,[c,txt]])=>{h+=`<tr><td>${n}</td><td>${v==null?"—":`<span class="num">${fmtKg(v)}</span> <span class="small muted">${u}</span><br><span class="lt small ${c}">${txt}</span>`}</td><td class="num">${g}</td></tr>`});
+  $("tGoals").innerHTML=h+"</table>";
+  const dr=tDraft();const f=$("tForm");f.innerHTML="";
+  TESTS.forEach(([k,n,u])=>{if(k==="grip"&&!hasEq("dyno")&&dr.grip==null)return;
+    const l=document.createElement("label");l.textContent=`${n}, ${u}`;l.htmlFor="t_"+k;const i=document.createElement("input");i.className="num-in";i.id="t_"+k;i.inputMode="decimal";
+    i.value=dr[k]!=null?String(dr[k]).replace(".",","):"";const prev=t.length?t[t.length-1][k==="bikeKm"?"bike20":k==="bikeW"?"bike20":k==="vo2w"?"vo2w":k]:null;
+    const pv=k==="bikeKm"?prev&&prev.km:k==="bikeW"?prev&&prev.watts:prev;if(pv!=null)i.placeholder=String(pv).replace(".",",");
+    i.oninput=()=>{const d=tDraft();const v=parseFloat(i.value.replace(",","."));if(isNaN(v))delete d[k];else d[k]=v;store.set("tDraft",d);vo2Line()};
+    f.appendChild(l);f.appendChild(i)});
+  vo2Line();
+  const opts=[["vo2est","VO2max"],["grip","Хват"],["bw","Вес"],["fat","Жир %"],["muscle","Мышцы"],["pull","Подтягивания"],["plank","Планка"],["rhr","Пульс покоя"]];
+  let sel=store.get("tSel","vo2est");$("segTest").innerHTML=opts.map(([k,n])=>`<button data-v="${k}">${n}</button>`).join("");press("segTest",sel);
+  const U={vo2est:"мл/кг/мин",grip:"кг",bw:"кг",fat:"%",muscle:"кг",pull:"раз",plank:"с",rhr:"уд/мин"};
+  $("tChart").innerHTML=lineChart(t.filter(x=>x[sel]!=null).map(x=>({d:x.date,y:+x[sel]})),U[sel]);
+}
+function vo2Line(){const d=tDraft();const v=d.vo2w||vo2Est(d.rhr);
+  $("tVo2").textContent=d.vo2w?`VO2max ${fmtKg(d.vo2w)} — с часов.`:v?`VO2max ≈ ${fmtKg(v)} — оценка по пульсу покоя, грубая (±5). Точнее — с часов.`:"Впиши пульс покоя или VO2max с часов — посчитаю кардиоформу."}
+$("segTest").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;store.set("tSel",b.dataset.v);renderDo100()});
+$("tSave").onclick=()=>{const d=tDraft();const keys=Object.keys(d);if(!keys.length){toast("Впиши хотя бы одну цифру");return}
+  const s={id:today()+"T"+new Date().toTimeString().slice(0,5)+"-test",date:today(),kind:"test"};
+  ["bw","waist","fat","muscle","grip","pull","push","plank","rhr","vo2w"].forEach(k=>{if(d[k]!=null)s[k]=d[k]});
+  if(d.bikeKm!=null||d.bikeW!=null)s.bike20={km:d.bikeKm??null,watts:d.bikeW??null};
+  const v=d.vo2w||vo2Est(d.rhr);if(v){s.vo2est=v;s.vo2src=d.vo2w?"watch":"rhr"}
+  const parts=[];const N={bw:"вес",waist:"талия",fat:"жир",muscle:"мышцы",grip:"хват",pull:"подтягивания",push:"отжимания",plank:"планка",rhr:"пульс покоя"};
+  const U2={bw:" кг",waist:" см",fat:" %",muscle:" кг",grip:" кг",pull:"",push:"",plank:" с",rhr:""};
+  Object.keys(N).forEach(k=>{if(s[k]!=null)parts.push(`${N[k]} ${fmtKg(s[k])}${U2[k]}`)});
+  if(s.bike20)parts.push(`вело 20 мин ${s.bike20.km!=null?fmtKg(s.bike20.km)+" км":""}${s.bike20.watts!=null?" "+s.bike20.watts+" Вт":""}`.trim());
+  if(s.vo2est)parts.push(`VO2max ${fmtKg(s.vo2est)}${s.vo2src==="rhr"?" (оценка)":""}`);
+  s.text=`отчёт fit ${ruDate(s.date)}: Тест «До 100» — `+parts.join(", ");
+  addSession(s);queue(s);store.set("tDraft",{});renderDo100();render();toast("Тест сохранён ✓")};
 
 // ---------- Установка ----------
 let installEvt=null;
